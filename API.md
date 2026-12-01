@@ -102,7 +102,7 @@ Answer:
 `GET /api/photos/{photo_id}` → photo object
 
 ### Delete
-`DELETE /api/photos/{photo_id}` → `{ "deleted": true }`
+`DELETE /api/photos/{photo_id}` →  `{ "deleted": true }`
 
 ---
 
