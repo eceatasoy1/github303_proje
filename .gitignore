@@ -1,0 +1,30 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# --- Virtual environment (1.1 GB, machine-specific; rebuild from requirements.txt) ---
+.venv/
+venv/
+
+# --- App data: database and uploaded photos (private, local) ---
+*.db
+*.db-journal
+backend/media/
+
+# --- Secrets and local settings ---
+.env
+.env.*
+
+# --- Editor and tool settings ---
+.claude/
+.vscode/
+.idea/
+
+# --- Operating system files ---
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log
+.DS_Store
