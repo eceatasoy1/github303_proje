@@ -1,0 +1,6 @@
+# Everything the team's backend needs, plus the two packages the toolkit adds.
+-r requirements.txt
+
+# Web scraping (app/toolkit/scraping.py)
+requests>=2.31
+beautifulsoup4>=4.12
