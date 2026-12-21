@@ -20,7 +20,7 @@ One command starts everything (backend API + frontend):
 
 ```bash
 cd backend
-.venv/bin/uvicorn app.main:app --reload --port 8000
+.venv/bin/uvicorn app.toolkit.server:app --reload --port 8000
 ```
 
 Then open **http://localhost:8000**. The badge at the top right shows **Backend bağlı**.
