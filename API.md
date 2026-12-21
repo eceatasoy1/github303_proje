@@ -39,7 +39,7 @@ The frontend checks this when it opens. If there is no answer, it automatically 
 { "name": "Mezuniyet 2026", "date": "2026-06-20", "location": "Ankara", "guest_count": 120 }
 ```
 
-Answer: the new event (in the same format as above, with `id`).
+Answer (status code `201`): the new event (in the same format as above, with `id`).
 
 ---
 
@@ -62,17 +62,20 @@ Answer: the new event (in the same format as above, with `id`).
   "brightness": 0.64,
   "faces": 3,
   "width": 4032,
-  "height": 3024
+  "height": 3024,
+  "error": null
 }
 ```
 
 | Field | Meaning |
 |---|---|
-| `status` | `"processing"` (analysis is running) or `"done"` |
+| `status` | `"processing"` (analysis is running), `"done"` or `"failed"` (analysis could not finish) |
+| `error` | Error text when `status` is `"failed"`, otherwise `null` |
 | `quality_class` | `"good"`, `"medium"` or `"bad"` (output of the ML model) |
 | `quality_score` | A score from 0 to 100 |
 | `sharpness`, `brightness` | A value from 0 to 1 |
 | `faces` | Number of faces found |
+| `quality_class`, `quality_score`, `sharpness`, `brightness`, `faces` | `null` until `status` is `"done"` |
 | `url`, `thumbnail_url` | Can be a relative address (`/media/...`) or a full address |
 
 ### List
@@ -134,7 +137,7 @@ When something happens, the backend sends these messages:
 
 ```json
 { "type": "photo_uploaded", "photo": { /* photo object */ } }
-{ "type": "analysis_done",  "photo": { /* photo object, status: "done" */ } }
+{ "type": "analysis_done",  "photo": { /* photo object, status: "done" or "failed" */ } }
 ```
 
 Example flow: a photo is uploaded → `photo_uploaded` (status `processing`) → the analysis finishes in the background → `analysis_done`.
