@@ -29,7 +29,7 @@ It only imports from the team's code (`models`, `db`, `config`, `services/analys
 ```bash
 cd backend
 python3 -m venv .venv                                  # skip if .venv already exists
-.venv/bin/pip install -r requirements-toolkit.txt      # backend packages + requests + beautifulsoup4
+.venv/bin/pip install -r requirements.txt               # includes requests + beautifulsoup4
 ```
 
 ## Run the app with the toolkit endpoints
