@@ -55,6 +55,7 @@ def test_clip_prefers_sharp_over_blurred():
 def test_clip_load_failure_raises(monkeypatch):
     from app.services import analysis
 
+    monkeypatch.setattr(settings, "use_clip", True)  # also when QEVER_USE_CLIP=false
     monkeypatch.setattr(analysis, "_clip_cache", {})
     monkeypatch.setattr(settings, "clip_model", "no-such-model")
     with pytest.raises(RuntimeError, match="could not be loaded"):
