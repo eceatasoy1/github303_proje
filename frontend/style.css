@@ -149,6 +149,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 28px; }
 .badge.good { background: var(--green-soft); color: var(--green); }
 .badge.medium { background: var(--amber-soft); color: var(--amber); }
 .badge.bad { background: var(--red-soft); color: var(--red); }
+.badge.failed { background: var(--red-soft); color: var(--red); }
 .badge.processing { background: #eee; color: var(--muted); }
 
 .empty { text-align: center; color: var(--muted); padding: 40px 0; }

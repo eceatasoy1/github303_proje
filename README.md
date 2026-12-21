@@ -14,12 +14,20 @@ QEVER-AI/
 └── API.md          # API contract between frontend and backend
 
 
-## Running the frontend
+## Running
 
-Open the `frontend/index.html` file in your browser.
+One command starts everything (backend API + frontend):
 
-- If the backend is running at `http://localhost:8000`, the interface connects to it.
-- If the backend is closed, **Demo mode** appears at the top right and the app works with sample data.
+```bash
+cd backend
+.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+Then open **http://localhost:8000**. The badge at the top right shows **Backend bağlı**.
+First-time setup (virtual environment, packages) is in `backend/README.md`.
+
+You can still open `frontend/index.html` directly from disk. If the backend is not running,
+**Demo modu** appears at the top right and the app works with sample data.
 
 You can change the backend address in the `CONFIG` part at the top of the `frontend/app.js` file.
 

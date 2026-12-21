@@ -4,7 +4,7 @@ const CONFIG = {
   USE_MOCK: "auto",
 };
 
-const QUALITY_LABELS = { good: "İyi", medium: "Orta", bad: "Kötü", processing: "Analizde" };
+const QUALITY_LABELS = { good: "İyi", medium: "Orta", bad: "Kötü", processing: "Analizde", failed: "Analiz hatası" };
 const QUALITY_COLORS = { good: "#22a06b", medium: "#d9911a", bad: "#d64545" };
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -32,6 +32,18 @@ function toast(message, type = "info") {
   el.textContent = message;
   $("#toasts").appendChild(el);
   setTimeout(() => el.remove(), 3500);
+}
+
+// Badge key for a photo: its quality class once analysed, otherwise its status.
+function badgeClass(p) {
+  if (p.status === "processing" || p.status === "failed") return p.status;
+  return p.quality_class;
+}
+
+function badgeHtml(p, withScore = false) {
+  const cls = badgeClass(p);
+  const score = withScore && p.status === "done" ? ` · ${Math.round(p.quality_score)}` : "";
+  return `<span class="badge ${cls}">${QUALITY_LABELS[cls] || "-"}${score}</span>`;
 }
 
 function classify(score) {
@@ -225,6 +237,8 @@ const state = {
   socket: null,
   demoTimer: null,
   openPhotoId: null,
+  uploadItems: new Map(),  // photo id -> status element in the upload list, while analysing
+  finished: new Map(),     // photo id -> photo from analysis_done (may arrive before the upload response)
 };
 
 
@@ -279,8 +293,40 @@ function connectLive() {
 function handleLiveMessage(msg) {
   if (!msg?.photo || msg.photo.event_id !== state.eventId) return;
   if (msg.type === "photo_uploaded") toast(`Yeni fotoğraf: ${msg.photo.filename}`, "info");
-  if (msg.type === "analysis_done") toast(`Analiz bitti: ${msg.photo.filename} (${QUALITY_LABELS[msg.photo.quality_class]})`, "success");
+  if (msg.type === "analysis_done") {
+    const p = msg.photo;
+    toast(`Analiz bitti: ${p.filename} (${QUALITY_LABELS[badgeClass(p)]})`, p.status === "failed" ? "error" : "success");
+    finishPhoto(p);
+  }
   refreshCurrentView({ highlightId: msg.photo.id });
+}
+
+// Analysis result for one photo: update its upload row and an open detail view.
+function finishPhoto(p) {
+  if (p.status === "processing") return;
+  state.finished.set(p.id, p);
+  const statusEl = state.uploadItems.get(p.id);
+  if (statusEl) {
+    statusEl.innerHTML = badgeHtml(p, true);
+    state.uploadItems.delete(p.id);
+  }
+  if (state.openPhotoId === p.id && $("#photoModal").open) openPhoto(p.id);
+}
+
+// Fallback when a live message is missed (socket reconnecting): ask the server.
+async function watchUntilAnalysed(id, { interval = 3000, attempts = 40 } = {}) {
+  for (let i = 0; i < attempts && state.uploadItems.has(id); i++) {
+    await new Promise((r) => setTimeout(r, interval));
+    if (!state.uploadItems.has(id)) return;
+    try {
+      const p = await state.api.getPhoto(id);
+      if (p && p.status !== "processing") {
+        finishPhoto(p);
+        refreshCurrentView({ highlightId: id });
+        return;
+      }
+    } catch { /* try again next round */ }
+  }
 }
 
 
@@ -345,12 +391,11 @@ async function refreshCurrentView(opts = {}) {
 
 function photoCard(p, highlightId) {
   const processing = p.status === "processing";
-  const cls = processing ? "processing" : p.quality_class;
   return `
     <div class="photo ${processing ? "processing" : ""} ${p.id === highlightId ? "new" : ""}" data-id="${p.id}">
       <img src="${escapeHtml(mediaUrl(p.thumbnail_url || p.url))}" alt="${escapeHtml(p.filename)}" loading="lazy">
-      <span class="badge ${cls}">${QUALITY_LABELS[cls] || "-"}</span>
-      ${processing ? "" : `<span class="score">${Math.round(p.quality_score)}</span>`}
+      ${badgeHtml(p)}
+      ${p.status === "done" ? `<span class="score">${Math.round(p.quality_score)}</span>` : ""}
     </div>`;
 }
 
@@ -473,9 +518,13 @@ async function uploadOne(file) {
     });
     li.classList.add("done");
     bar.style.width = "100%";
-    status.innerHTML = photo.status === "processing"
-      ? `<span class="badge processing">Analizde</span>`
-      : `<span class="badge ${photo.quality_class}">${QUALITY_LABELS[photo.quality_class]} · ${Math.round(photo.quality_score)}</span>`;
+    status.innerHTML = badgeHtml(photo, true);
+    if (photo.status === "processing") {
+      state.uploadItems.set(photo.id, status);
+      const early = state.finished.get(photo.id);  // analysis_done came before this response
+      if (early) finishPhoto(early);
+      else watchUntilAnalysed(photo.id);
+    }
   } catch (err) {
     li.classList.add("error");
     bar.style.width = "100%";
@@ -494,7 +543,7 @@ async function openPhoto(id) {
   $("#detailName").textContent = p.filename;
   $("#detailDate").textContent = formatDate(p.uploaded_at);
 
-  const cls = p.status === "processing" ? "processing" : p.quality_class;
+  const cls = badgeClass(p);
   const badge = $("#detailBadge");
   badge.className = `badge ${cls}`;
   badge.textContent = QUALITY_LABELS[cls];
@@ -513,7 +562,7 @@ async function openPhoto(id) {
   $("#detailFaces").textContent = p.faces ?? "–";
   $("#detailRes").textContent = p.width ? `${p.width} × ${p.height}` : "–";
 
-  $("#photoModal").showModal();
+  if (!$("#photoModal").open) $("#photoModal").showModal();
 }
 
 async function deleteOpenPhoto() {
