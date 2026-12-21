@@ -50,6 +50,26 @@ def test_filename_cannot_escape_media_dir(client, event):
     assert (settings.media_dir / str(event["id"]) / "evil.jpg").exists()
 
 
+def test_extension_comes_from_image_when_unsafe(client, event):
+    """A valid image named .html/.svg must never be served as a web page."""
+    payload = png_bytes() + b"<script>alert(1)</script>"
+    data = post(
+        client,
+        event["id"],
+        ("files", ("evil.html", payload, "image/png")),
+        ("files", ("evil.svg", payload, "image/png")),
+        ("files", ("noext", payload, "image/png")),
+        ("files", ("Photo.PNG", png_bytes(), "image/png")),
+    )
+    assert data["failed"] == []
+    names = [p["url"].rsplit("/", 1)[1] for p in data["uploaded"]]
+    assert names == ["evil.png", "evil_1.png", "noext.png", "Photo.png"]
+    assert data["uploaded"][0]["filename"] == "evil.html"  # original name is still shown
+    for p in data["uploaded"]:
+        for url in (p["url"], p["thumbnail_url"]):
+            assert client.get(url).headers["content-type"] == "image/png"
+
+
 def test_safe_filename():
     assert safe_filename("..\\..\\x.JPG") == "x.jpg"
     assert safe_filename("my photo (1).jpeg") == "my_photo_1.jpeg"

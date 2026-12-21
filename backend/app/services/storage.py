@@ -11,6 +11,9 @@ _SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 # Letters that do not decompose to ASCII with NFKD.
 _TRANSLIT = str.maketrans({"ı": "i", "İ": "I", "ß": "ss", "æ": "ae", "Æ": "AE", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ł": "l", "Ł": "L"})
 
+# Extensions kept from the upload; anything else (.html, .svg, ...) could be served as a web page.
+_IMAGE_EXTS = {"jpg", "jpeg", "png", "webp", "gif", "bmp", "tif", "tiff"}
+
 
 def _ascii(text: str) -> str:
     text = unicodedata.normalize("NFKD", text.translate(_TRANSLIT))
@@ -26,6 +29,16 @@ def safe_filename(name: str) -> str:
     stem = _SAFE.sub("_", stem).strip("._") or "photo"
     ext = _SAFE.sub("", ext).lower()
     return f"{stem}.{ext}" if ext else stem
+
+
+def image_filename(name: str, image_format: str | None) -> str:
+    """safe_filename(), but a non-image extension is replaced by the decoded image format."""
+    safe = safe_filename(name)
+    stem, dot, ext = safe.rpartition(".")
+    if dot and ext in _IMAGE_EXTS:
+        return safe
+    real = (image_format or "JPEG").lower()
+    return f"{stem if dot else safe}.{'jpg' if real == 'jpeg' else real}"
 
 
 def unique_name(folder: Path, filename: str) -> str:
@@ -49,7 +62,7 @@ def save_photo(event_id: int, filename: str, data: bytes, image: Image.Image) ->
     thumbs_dir = event_dir / "thumbs"
     thumbs_dir.mkdir(parents=True, exist_ok=True)
 
-    name = unique_name(event_dir, safe_filename(filename))
+    name = unique_name(event_dir, image_filename(filename, image.format))
     (event_dir / name).write_bytes(data)
 
     thumb = ImageOps.exif_transpose(image)
