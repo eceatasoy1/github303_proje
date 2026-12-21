@@ -195,6 +195,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 28px; }
 
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .charts .wide { grid-column: 1 / -1; }
+.charts > .card { min-width: 0; }
 .chart-box { position: relative; height: 280px; margin-top: 12px; }
 
 
