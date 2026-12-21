@@ -12,19 +12,17 @@ class Settings(BaseSettings):
 
     db_url: str = f"sqlite:///{BASE_DIR / 'qever.db'}"
     media_dir: Path = BASE_DIR / "media"
-    # Static frontend served at "/". Only this folder is exposed, never backend/.
-    frontend_dir: Path = BASE_DIR.parent / "frontend"
     max_upload_mb: int = 25
     # Largest accepted image, in pixels (guards against decompression bombs). 100 MP.
     max_image_pixels: int = 100_000_000
 
-    # Must match classify() in app.js (70 / 40). Change both together.
+    # Photos at or above these scores are "good" / "medium".
     good_threshold: float = 70
     medium_threshold: float = 40
 
     thumb_size: tuple[int, int] = (400, 400)
 
-    # CORS: the frontend is a static file (file://, origin "null") or a local dev server.
+    # CORS: only needed by browser clients. The Streamlit frontend calls the API from Python.
     cors_origins: list[str] = ["*"]
 
     # --- Analysis ---------------------------------------------------------

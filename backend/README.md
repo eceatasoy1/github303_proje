@@ -17,9 +17,8 @@ cd backend
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
 
-Then open **http://localhost:8000**: the backend also serves the frontend from `../frontend`
-(only that folder; backend files are never exposed). The status badge shows **Backend bağlı**.
-API routes, `/ws` and `/media` take precedence over the frontend files.
+This starts the API only (interactive docs: http://localhost:8000/docs). The Streamlit frontend
+runs separately, see `../README.md`.
 Photos are stored in `backend/media/`, the database in `backend/qever.db`.
 
 ## Test
@@ -36,7 +35,7 @@ cd backend
 All settings live in `app/config.py` and can be overridden with `QEVER_`-prefixed
 environment variables or a `.env` file, e.g. `QEVER_MAX_UPLOAD_MB=50`.
 
-The quality thresholds (70 / 40) must stay equal to `classify()` in `app.js`.
+The quality thresholds (70 / 40) are set only in `app/config.py`.
 
 ## Status
 

@@ -1,5 +1,8 @@
 # Qever AI – Changes
 
+> **Update, 21 December 2026:** the HTML/CSS/JS frontend described below was replaced by a
+> Streamlit app in `frontend/`. The backend no longer serves pages at `/`. See `README.md`.
+
 This document lists everything that was added or changed in the project: the new backend, the
 changes to the frontend, and the project-level files.
 
