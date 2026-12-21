@@ -14,7 +14,7 @@ python3 -m venv .venv
 
 ```bash
 cd backend
-.venv/bin/uvicorn app.main:app --reload --port 8000
+.venv/bin/uvicorn app.toolkit.server:app --reload --port 8000
 ```
 
 Then open **http://localhost:8000**: the backend also serves the frontend from `../frontend`
