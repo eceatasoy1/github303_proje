@@ -1,65 +1,43 @@
-# Qever AI
+# Qever AI – Frontend
 
-A smart event and photo analysis system based on Python.
-
-## Folder structure
-
+The user interface of Qever AI, a smart event and photo analysis system.
+It is written in Python with Streamlit. This branch contains only the frontend.
 
 ```
-github303_proje/
-├── backend/        # FastAPI (Python) – analysis, database, statistics
-├── frontend/       # User interface in Python (Streamlit)
-├── database.sql    # Optional PostgreSQL / Supabase schema
-└── API.md          # API contract between frontend and backend
+├── frontend/
+│   ├── app.py              # Pages, dialogs and charts
+│   ├── api_client.py       # One function per backend endpoint
+│   ├── requirements.txt    # Python packages
+│   ├── .streamlit/         # Colours and upload limit
+│   └── tests/              # Automated tests (no backend needed)
+└── API.md                  # API contract between frontend and backend
 ```
-
-## Setup (once)
-
-Python 3.13 is tested. The packages need an internet connection.
-
-```bash
-cd backend
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt -r ../frontend/requirements.txt
-```
-
-On Windows, use `python` and `.venv\Scripts\` instead of `python3` and `.venv/bin/`.
 
 ## Running
 
-The backend and the frontend run at the same time, each in its own terminal.
-
-Terminal 1, backend:
-
-```bash
-cd backend
-.venv/bin/uvicorn app.main:app --port 8000
-```
-
-Terminal 2, frontend:
+The frontend needs the backend on port 8000. The complete project, with the
+backend, is in the `integration` branch.
 
 ```bash
 cd frontend
-../backend/.venv/bin/python -m streamlit run app.py
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py
 ```
 
-Then open **http://localhost:8501**. **Backend bağlı** appears on the left.
-
-The first photo analysis downloads the CLIP model (about 350 MB, once).
+On Windows, use `python` and `.venv\Scripts\` instead of `python3` and `.venv/bin/`.
+Then open http://localhost:8501.
 
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest
-cd ../frontend && ../backend/.venv/bin/python -m pytest
+cd frontend
+.venv/bin/python -m pytest
 ```
 
 ## Screens
 
-- **Dashboard (Panel):** Event summary, latest photos, delete an event
-- **Upload (Yükle):** Upload many photos and see the results
-- **Gallery (Galeri):** Filter by quality class, sort, search, photo details
-- **Statistics (İstatistik):** Charts for quality distribution, hourly uploads, and scores
-- The page refreshes by itself while photos are being analysed
-
-For API addresses and data formats, see the `API.md` file.
+- **Panel:** Event summary, latest photos, delete an event
+- **Yükle:** Upload many photos and see the results
+- **Galeri:** Filter by quality class, sort, search, photo details
+- **İstatistik:** Charts for quality distribution, hourly uploads, and scores
