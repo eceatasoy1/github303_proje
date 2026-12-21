@@ -1,5 +1,6 @@
 """Save originals and thumbnails, build media URLs."""
 import re
+import shutil
 import unicodedata
 from pathlib import Path, PurePosixPath
 
@@ -87,3 +88,8 @@ def delete_files(*rel_paths: str) -> None:
     for rel in rel_paths:
         if rel:
             absolute(rel).unlink(missing_ok=True)
+
+
+def delete_event_files(event_id: int) -> None:
+    """Remove the event's media folder (originals and thumbnails)."""
+    shutil.rmtree(settings.media_dir / str(event_id), ignore_errors=True)

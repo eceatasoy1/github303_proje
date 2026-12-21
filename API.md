@@ -41,6 +41,11 @@ The frontend checks this when it opens. If there is no answer, it automatically 
 
 Answer (status code `201`): the new event (in the same format as above, with `id`).
 
+### Delete
+`DELETE /api/events/{event_id}` → `{ "deleted": true }`
+
+This also deletes all photos of the event and their files. It cannot be undone.
+
 ---
 
 ## 3. Photos

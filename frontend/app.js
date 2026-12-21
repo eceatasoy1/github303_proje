@@ -73,6 +73,7 @@ const realApi = {
       body: JSON.stringify(data),
     });
   },
+  deleteEvent(id) { return this.request(`/events/${id}`, { method: "DELETE" }); },
   getStats(eventId) { return this.request(`/events/${eventId}/stats`); },
   getPhotos(eventId, { quality = "", sort = "newest" } = {}) {
     const params = new URLSearchParams({ sort });
@@ -172,9 +173,16 @@ const mockApi = (() => {
     async getEvents() { await delay(150); return events.map((e) => ({ ...e })); },
     async createEvent(data) {
       await delay(200);
-      const ev = { id: events.length + 1, video_count: 0, ...data, guest_count: Number(data.guest_count) || 0 };
+      const ev = { id: Math.max(0, ...events.map((e) => e.id)) + 1, video_count: 0, ...data, guest_count: Number(data.guest_count) || 0 };
       events.push(ev);
       return ev;
+    },
+    async deleteEvent(id) {
+      await delay(150);
+      const i = events.findIndex((e) => e.id === id);
+      if (i >= 0) events.splice(i, 1);
+      for (let j = photos.length - 1; j >= 0; j--) if (photos[j].event_id === id) photos.splice(j, 1);
+      return { deleted: true };
     },
     async getStats(eventId) {
       await delay(200);
@@ -267,9 +275,13 @@ function setMode(mode) {
 }
 
 
-function connectLive() {
+function disconnectLive() {
   if (state.socket) { state.socket.onclose = null; state.socket.close(); state.socket = null; }
   clearInterval(state.demoTimer);
+}
+
+function connectLive() {
+  disconnectLive();
 
   if (state.mode === "demo") {
     state.demoTimer = setInterval(() => {
@@ -342,7 +354,7 @@ async function loadEvents(selectId) {
     ? state.events.map((e) => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join("")
     : `<option value="">Etkinlik yok</option>`;
 
-  if (!state.events.length) { state.eventId = null; renderEventHeader(); return; }
+  if (!state.events.length) { state.eventId = null; renderEventHeader(); disconnectLive(); clearViews(); return; }
 
   const saved = Number(localStorageGet("qever-event"));
   const pick = selectId || (state.events.some((e) => e.id === saved) ? saved : state.events[0].id);
@@ -358,8 +370,20 @@ async function selectEvent(id) {
   await refreshCurrentView();
 }
 
+// No event left: remove the deleted event's numbers, photos and charts.
+function clearViews() {
+  ["#statPhotos", "#statVideos", "#statGuests", "#statQuality"].forEach((sel) => { $(sel).textContent = "0"; });
+  $("#recentGrid").innerHTML = "";
+  $("#galleryGrid").innerHTML = "";
+  $("#galleryCount").textContent = "";
+  state.photos = [];
+  Object.values(state.charts).forEach((c) => c.destroy());
+  state.charts = {};
+}
+
 function renderEventHeader() {
   const ev = state.events.find((e) => e.id === state.eventId);
+  $("#deleteEventBtn").hidden = !ev;
   $("#eventTitle").textContent = ev ? ev.name : "Etkinlik seçilmedi";
   $("#eventMeta").textContent = ev
     ? [ev.date && new Date(ev.date).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }), ev.location].filter(Boolean).join(" · ")
@@ -569,11 +593,28 @@ async function deleteOpenPhoto() {
   if (!state.openPhotoId || !confirm("Bu fotoğraf silinsin mi?")) return;
   try {
     await state.api.deletePhoto(state.openPhotoId);
+    state.finished.delete(state.openPhotoId);  // the database may reuse this id
     $("#photoModal").close();
     toast("Fotoğraf silindi", "success");
     refreshCurrentView();
   } catch (err) {
     toast("Silinemedi: " + err.message, "error");
+  }
+}
+
+async function deleteCurrentEvent() {
+  const ev = state.events.find((e) => e.id === state.eventId);
+  if (!ev || !confirm(`"${ev.name}" etkinliği ve bütün fotoğrafları silinsin mi? Bu işlem geri alınamaz.`)) return;
+  try {
+    await state.api.deleteEvent(ev.id);
+    // The database may reuse the deleted photo ids, so forget old results.
+    state.uploadItems.clear();
+    state.finished.clear();
+    $("#uploadList").innerHTML = "";
+    toast(`"${ev.name}" silindi`, "success");
+    await loadEvents();
+  } catch (err) {
+    toast("Etkinlik silinemedi: " + err.message, "error");
   }
 }
 
@@ -615,6 +656,7 @@ function bindEvents() {
     });
   });
   $("#deletePhotoBtn").addEventListener("click", deleteOpenPhoto);
+  $("#deleteEventBtn").addEventListener("click", deleteCurrentEvent);
 
 
   $("#qualityChips").addEventListener("click", (e) => {

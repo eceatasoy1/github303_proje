@@ -193,6 +193,9 @@ main { max-width: 1200px; margin: 0 auto; padding: 28px; }
 .upload-status { font-size: .8rem; color: var(--muted); }
 
 
+.page-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.page-actions .btn { width: auto; margin-top: 0; }
+
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .charts .wide { grid-column: 1 / -1; }
 .charts > .card { min-width: 0; }

@@ -115,6 +115,21 @@ def test_delete_photo(client, event):
     assert client.delete(f"/api/photos/{p['id']}").status_code == 404
 
 
+def test_delete_event_removes_photos_and_files(client, event):
+    other = client.post("/api/events", json={"name": "Other"}).json()
+    mine = upload(client, event["id"], fixture_file("sharp.jpg"))["uploaded"][0]
+    kept = upload(client, other["id"], fixture_file("sharp.jpg"))["uploaded"][0]
+
+    assert client.delete(f"/api/events/{event['id']}").json() == {"deleted": True}
+    assert [e["id"] for e in client.get("/api/events").json()] == [other["id"]]
+    assert client.get(f"/api/photos/{mine['id']}").status_code == 404
+    assert not (settings.media_dir / str(event["id"])).exists()
+    assert client.delete(f"/api/events/{event['id']}").status_code == 404
+    # The other event is untouched.
+    assert client.get(f"/api/photos/{kept['id']}").status_code == 200
+    assert client.get(kept["url"]).status_code == 200
+
+
 def test_stats_empty_and_populated(client, event):
     eid = event["id"]
     s = client.get(f"/api/events/{eid}/stats").json()
