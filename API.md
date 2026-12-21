@@ -17,7 +17,7 @@ The frontend sends requests to these addresses. If the backend answers in these 
 { "status": "ok" }
 ```
 
-The frontend checks this when it opens. If there is no answer, it automatically switches to **demo mode** (sample data).
+The frontend checks this when it opens. If there is no answer, it shows how to start the backend.
 
 ---
 
@@ -151,7 +151,7 @@ Example flow: a photo is uploaded → `photo_uploaded` (status `processing`) →
 
 ## 6. Notes for the backend
 
-1. **CORS** must be open (if the frontend runs on a different port):
+1. **CORS** is only needed for clients that run in the browser (the Streamlit frontend calls the API from Python):
    ```python
    from fastapi.middleware.cors import CORSMiddleware
    app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -160,8 +160,5 @@ Example flow: a photo is uploaded → `photo_uploaded` (status `processing`) →
    ```python
    app.mount("/media", StaticFiles(directory="media"), name="media")
    ```
-3. If you also want to serve the frontend from FastAPI (one address, no CORS problems):
-   ```python
-   app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")
-   ```
-   This line must be added **after** all other routes.
+3. The frontend is a separate Streamlit app (`frontend/`, port 8501). It reads new results with
+   `GET /api/events/{event_id}/photos` every 2 seconds instead of using the WebSocket.

@@ -5,38 +5,61 @@ A smart event and photo analysis system based on Python.
 ## Folder structure
 
 
-QEVER-AI/
+```
+github303_proje/
 ├── backend/        # FastAPI (Python) – analysis, database, statistics
-├── frontend/       # User interface (HTML/CSS/JS)
-│   ├── index.html
-│   ├── style.css
-│   └── app.js
+├── frontend/       # User interface in Python (Streamlit)
+├── database.sql    # Optional PostgreSQL / Supabase schema
 └── API.md          # API contract between frontend and backend
+```
 
+## Setup (once)
 
-## Running
-
-One command starts everything (backend API + frontend):
+Python 3.13 is tested. The packages need an internet connection.
 
 ```bash
 cd backend
-.venv/bin/uvicorn app.main:app --reload --port 8000
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt -r ../frontend/requirements.txt
 ```
 
-Then open **http://localhost:8000**. The badge at the top right shows **Backend bağlı**.
-First-time setup (virtual environment, packages) is in `backend/README.md`.
+On Windows, use `python` and `.venv\Scripts\` instead of `python3` and `.venv/bin/`.
 
-You can still open `frontend/index.html` directly from disk. If the backend is not running,
-**Demo modu** appears at the top right and the app works with sample data.
+## Running
 
-You can change the backend address in the `CONFIG` part at the top of the `frontend/app.js` file.
+The backend and the frontend run at the same time, each in its own terminal.
+
+Terminal 1, backend:
+
+```bash
+cd backend
+.venv/bin/uvicorn app.main:app --port 8000
+```
+
+Terminal 2, frontend:
+
+```bash
+cd frontend
+../backend/.venv/bin/python -m streamlit run app.py
+```
+
+Then open **http://localhost:8501**. **Backend bağlı** appears on the left.
+
+The first photo analysis downloads the CLIP model (about 350 MB, once).
+
+## Tests
+
+```bash
+cd backend && .venv/bin/python -m pytest
+cd ../frontend && ../backend/.venv/bin/python -m pytest
+```
 
 ## Screens
 
-- **Dashboard:** Event summary and the latest uploaded photos
-- **Upload:** Upload many photos with drag and drop
-- **Gallery:** Filter by quality class, sort, and search
-- **Statistics:** Charts for quality distribution, hourly uploads, and scores
-- **Live notifications:** Instant update with WebSocket when a new photo is uploaded
+- **Dashboard (Panel):** Event summary, latest photos, delete an event
+- **Upload (Yükle):** Upload many photos and see the results
+- **Gallery (Galeri):** Filter by quality class, sort, search, photo details
+- **Statistics (İstatistik):** Charts for quality distribution, hourly uploads, and scores
+- The page refreshes by itself while photos are being analysed
 
 For API addresses and data formats, see the `API.md` file.

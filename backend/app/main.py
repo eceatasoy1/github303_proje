@@ -1,4 +1,4 @@
-"""App factory: CORS, routers, /media and the frontend at /."""
+"""App factory: CORS, routers and /media. The frontend is a separate Streamlit app."""
 import logging
 from contextlib import asynccontextmanager
 
@@ -46,12 +46,10 @@ def create_app() -> FastAPI:
     app.include_router(ws.router)
     app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
 
-    # Must come last: "/" matches every path, so all API, WebSocket and media
-    # routes above take precedence.
-    if settings.frontend_dir.is_dir():
-        app.mount("/", StaticFiles(directory=settings.frontend_dir, html=True), name="frontend")
-    else:
-        log.warning("Frontend folder %s not found; serving the API only", settings.frontend_dir)
+    @app.get("/", include_in_schema=False)
+    def root():
+        return {"app": "Qever AI API", "docs": "/docs", "frontend": "http://localhost:8501"}
+
     return app
 
 

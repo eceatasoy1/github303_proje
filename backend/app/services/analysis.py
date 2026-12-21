@@ -25,7 +25,7 @@ def _face_detector() -> cv2.CascadeClassifier:
 
 
 def classify(score: float) -> str:
-    """Same rule as classify() in app.js."""
+    """Class for a 0-100 score, using the thresholds in config.py."""
     if score >= settings.good_threshold:
         return "good"
     if score >= settings.medium_threshold:
